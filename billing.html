@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Billing</h2>
+<form method="post" action="{{ url_for('generate_invoices') }}">
+  <button class="btn">⚙ Generate this month's invoices</button>
+</form>
+<table>
+  <tr><th>#</th><th>Customer</th><th>Plan</th><th>Amount</th><th>Issued</th><th>Due</th><th>Status</th><th></th></tr>
+  {% for i in invoices %}
+  <tr>
+    <td>{{ i.id }}</td>
+    <td>{{ i.subscription.customer.name }}</td>
+    <td>{{ i.subscription.plan.name }}</td>
+    <td>₹{{ "%.0f"|format(i.amount) }}</td>
+    <td>{{ i.issue_date }}</td>
+    <td>{{ i.due_date }}</td>
+    <td><span class="tag {{ i.status }}">{{ i.status }}</span></td>
+    <td>
+      {% if i.status == 'unpaid' %}
+      <form class="inline" method="post" action="{{ url_for('pay_invoice', iid=i.id) }}">
+        <button class="btn small">Mark paid</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8">No invoices yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Technical Support</h2>
+<form method="post" class="stack">
+  <label>Customer
+    <select name="customer_id" required>
+      {% for c in customers %}<option value="{{ c.id }}">{{ c.name }} ({{ c.email }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Subject <input name="subject" required></label>
+  <label>Description <textarea name="description" rows="3"></textarea></label>
+  <button class="btn">Create ticket</button>
+</form>
+<table>
+  <tr><th>#</th><th>Customer</th><th>Subject</th><th>Created</th><th>Status</th><th></th></tr>
+  {% for t in tickets %}
+  <tr>
+    <td>{{ t.id }}</td>
+    <td>{{ t.customer.name }}</td>
+    <td>{{ t.subject }}<br><small>{{ t.description }}</small></td>
+    <td>{{ t.created }}</td>
+    <td><span class="tag {{ t.status }}">{{ t.status }}</span></td>
+    <td>
+      {% if t.status == 'open' %}
+      <form class="inline" method="post" action="{{ url_for('resolve_ticket', tid=t.id) }}">
+        <button class="btn small">Resolve</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No tickets.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

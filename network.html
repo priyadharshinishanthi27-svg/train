@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Network Test</h2>
+<p>Checks whether the server can reach key internet hosts (TCP connect time).</p>
+<form method="post"><button class="btn">Run network test</button></form>
+{% if results %}
+<table>
+  <tr><th>Target</th><th>Host</th><th>Status</th><th>Time</th></tr>
+  {% for r in results %}
+  <tr>
+    <td>{{ r.label }}</td>
+    <td>{{ r.host }}</td>
+    <td><span class="tag {{ 'paid' if r.ok else 'unpaid' }}">{{ 'Reachable' if r.ok else 'Unreachable' }}</span></td>
+    <td>{{ r.ms ~ ' ms' if r.ok else '–' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

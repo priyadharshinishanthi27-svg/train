@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Internet Plans</h2>
+<table>
+  <tr><th>Plan</th><th>Speed</th><th>Data limit</th><th>Price / month</th></tr>
+  {% for p in plans %}
+  <tr>
+    <td>{{ p.name }}</td>
+    <td>{{ p.speed_mbps }} Mbps</td>
+    <td>{{ p.data_limit_gb ~ ' GB' if p.data_limit_gb else 'Unlimited' }}</td>
+    <td>₹{{ "%.0f"|format(p.price) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p><a class="btn" href="{{ url_for('subscribe') }}">Subscribe a customer</a></p>
+{% endblock %}

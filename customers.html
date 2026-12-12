@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Customers</h2>
+<table>
+  <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Subscriptions</th></tr>
+  {% for c in customers %}
+  <tr>
+    <td>{{ c.id }}</td>
+    <td>{{ c.name }}</td>
+    <td>{{ c.email }}</td>
+    <td>{{ c.phone }}</td>
+    <td>
+      {% for s in c.subscriptions %}
+        {{ s.plan.name }} <em>({{ s.status }})</em>
+        {% if s.status == 'active' %}
+        <form class="inline" method="post" action="{{ url_for('cancel_subscription', sid=s.id) }}">
+          <button class="link" onclick="return confirm('Cancel this subscription?')">cancel</button>
+        </form>
+        {% endif %}<br>
+      {% endfor %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">No customers yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Speed Test</h2>
+<p>Measures latency and download speed between your browser and this server.</p>
+<button class="btn" id="start">Start test</button>
+<p id="status"></p>
+<div class="cards">
+  <div class="card"><span id="dl">–</span>Mbps download</div>
+  <div class="card"><span id="lat">–</span>ms latency</div>
+</div>
+
+<h3>History</h3>
+<table>
+  <tr><th>When</th><th>Download</th><th>Latency</th></tr>
+  {% for h in history %}
+  <tr><td>{{ h.created }}</td><td>{{ h.download_mbps }} Mbps</td><td>{{ h.latency_ms }} ms</td></tr>
+  {% else %}
+  <tr><td colspan="3">No results yet.</td></tr>
+  {% endfor %}
+</table>
+
+<script>
+const $ = id => document.getElementById(id);
+$("start").onclick = async () => {
+  $("start").disabled = true;
+  try {
+    $("status").textContent = "Measuring latency…";
+    const pings = [];
+    for (let i = 0; i < 5; i++) {
+      const t = performance.now();
+      await fetch("{{ url_for('speedtest_ping') }}?_=" + Math.random(), {cache: "no-store"});
+      pings.push(performance.now() - t);
+    }
+    const latency = pings.reduce((a, b) => a + b) / pings.length;
+    $("lat").textContent = latency.toFixed(1);
+
+    $("status").textContent = "Measuring download…";
+    const mb = 10, t0 = performance.now();
+    const res = await fetch("{{ url_for('speedtest_payload') }}?mb=" + mb + "&_=" + Math.random(), {cache: "no-store"});
+    await res.arrayBuffer();
+    const secs = (performance.now() - t0) / 1000;
+    const mbps = (mb * 8) / secs;
+    $("dl").textContent = mbps.toFixed(2);
+
+    await fetch("{{ url_for('speedtest_save') }}", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({download: mbps, latency: latency})
+    });
+    $("status").textContent = "Done – result saved.";
+  } catch (e) {
+    $("status").textContent = "Test failed: " + e;
+  }
+  $("start").disabled = false;
+};
+</script>
+{% endblock %}

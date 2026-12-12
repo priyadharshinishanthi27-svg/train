@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+<div class="cards">
+  <div class="card"><span>{{ stats.customers }}</span>Customers</div>
+  <div class="card"><span>{{ stats.active_subs }}</span>Active subscriptions</div>
+  <div class="card"><span>{{ stats.open_tickets }}</span>Open tickets</div>
+  <div class="card"><span>₹{{ "%.0f"|format(stats.unpaid) }}</span>Unpaid</div>
+  <div class="card"><span>₹{{ "%.0f"|format(stats.revenue) }}</span>Revenue</div>
+</div>
+<h3>Last speed test</h3>
+{% if last_speed %}
+  <p>{{ last_speed.download_mbps }} Mbps download · {{ last_speed.latency_ms }} ms latency
+     <small>({{ last_speed.created }})</small></p>
+{% else %}
+  <p>No speed test yet. <a href="{{ url_for('speedtest') }}">Run one</a>.</p>
+{% endif %}
+{% endblock %}

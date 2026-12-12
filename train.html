@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🚆 Live Train Status</h2>
+<form method="get" class="stack" style="grid-template-columns:1fr auto;align-items:end">
+  <label>Train number <input name="train_no" value="{{ train_no }}" pattern="\d{4,5}" required></label>
+  <button class="btn">Get status</button>
+</form>
+
+{% if error %}
+  <div class="flash" style="background:#fdeaea;color:#a12b2b">{{ error }}</div>
+{% elif status %}
+  {% if status.demo %}<div class="flash">Demo data – set RAIL_API_URL and RAIL_API_KEY for live data.</div>{% endif %}
+  <h3>{{ status.train_no }} – {{ status.train_name }}</h3>
+  <p>Last crossed station: <strong>{{ status.current_station }}</strong></p>
+
+  <div id="route" style="height:300px"></div>
+  <div id="delay" style="height:300px"></div>
+
+  <table>
+    <tr><th>Station</th><th>Sched arr</th><th>Actual arr</th><th>Sched dep</th><th>Actual dep</th><th>Delay</th></tr>
+    {% for s in status.stations %}
+    <tr>
+      <td>{{ '✅' if s.passed else '⏳' }} {{ s.station }}</td>
+      <td>{{ s.sched_arr }}</td><td>{{ s.act_arr }}</td>
+      <td>{{ s.sched_dep }}</td><td>{{ s.act_dep }}</td>
+      <td><span class="tag {{ 'open' if s.delay_min > 15 else 'paid' }}">{{ s.delay_min }} min</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+  <script>
+    const st = {{ status.stations | tojson }};
+    const names = st.map(s => s.station);
+    Plotly.newPlot("route", [{
+      x: names, y: st.map(s => s.passed ? 1 : 0), mode: "lines+markers", line: {shape: "hv"},
+      marker: {size: 12, color: st.map(s => s.passed ? "#15693a" : "#999")}
+    }], {title: "Route progress (1 = crossed)", yaxis: {tickvals: [0, 1], range: [-0.2, 1.2]}});
+    Plotly.newPlot("delay", [{
+      x: names, y: st.map(s => s.delay_min), type: "bar",
+      marker: {color: st.map(s => s.delay_min > 15 ? "#a12b2b" : "#0b6bcb")}
+    }], {title: "Delay at each station (minutes)"});
+  </script>
+{% endif %}
+{% endblock %}
